@@ -6,7 +6,6 @@ import { z } from "zod";
 import { WorkItemSchema } from "@/lib/validations";
 import {
   WORK_ITEM_CATEGORIES,
-  PERSONAL_ACTIVITIES,
   WORK_ITEM_TYPES_BY_CATEGORY,
   DEFAULT_TYPE_BY_CATEGORY,
   WorkItem,
@@ -42,7 +41,6 @@ export default function WorkItemForm({
       category: initialCategory,
       type: initial?.type ?? DEFAULT_TYPE_BY_CATEGORY[initialCategory],
       completed: initial?.completed ?? false,
-      activities: initial?.activities ?? [],
     },
   });
 
@@ -56,7 +54,6 @@ export default function WorkItemForm({
     setValue("type", DEFAULT_TYPE_BY_CATEGORY[category], {
       shouldValidate: true,
     });
-    if (category === "work") setValue("activities", []);
   };
 
   return (
@@ -151,30 +148,6 @@ export default function WorkItemForm({
           {errors.type && (
             <p className="text-red-500 text-xs mt-1">{errors.type.message}</p>
           )}
-        </div>
-      )}
-
-      {selectedCategory === "personal" && (
-        <div>
-          <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">
-            Activities
-          </label>
-          <div className="flex flex-wrap gap-4">
-            {PERSONAL_ACTIVITIES.map(({ value, label }) => (
-              <label
-                key={value}
-                className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"
-              >
-                <input
-                  {...register("activities")}
-                  type="checkbox"
-                  value={value}
-                  className="w-4 h-4 accent-blue-600"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
         </div>
       )}
 

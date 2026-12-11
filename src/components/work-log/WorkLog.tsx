@@ -1,8 +1,13 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Plus } from 'lucide-react';
-import { WorkLog as WorkLogType, WorkItem as WorkItemType } from '@/types/workLog';
+import {
+  WorkLog as WorkLogType,
+  WorkItem as WorkItemType,
+  PersonalActivity,
+  PERSONAL_ACTIVITIES,
+} from '@/types/workLog';
 import { formatDateDisplay, formatDayOfWeek } from '@/lib/utils';
 import WorkItem from './WorkItem';
 import WorkItemForm from './WorkItemForm';
@@ -24,18 +29,36 @@ export default function WorkLog({ date, initial }: WorkLogProps) {
   const [savedNotes, setSavedNotes] = useState(initial?.notes ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
 
+  const [activities, setActivities] = useState<PersonalActivity[]>(initial?.activities ?? []);
+
+  const notesRef = useRef<HTMLTextAreaElement>(null);
+
+  // Grow the notes box to fit its content
+  useEffect(() => {
+    const el = notesRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [notes]);
+
   const [showForm, setShowForm] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
 
   const notesDirty = notes !== savedNotes;
 
   const saveItems = useCallback(
-    async (items: WorkItemType[], currentNotes: string) => {
+    async (items: WorkItemType[], currentNotes: string, currentActivities: PersonalActivity[]) => {
       try {
         const res = await fetch('/api/work-logs', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ date, workItems: items, notes: currentNotes, summary: '' }),
+          body: JSON.stringify({
+            date,
+            workItems: items,
+            notes: currentNotes,
+            activities: currentActivities,
+            summary: '',
+          }),
         });
         if (!res.ok) throw new Error('Save failed');
       } catch {
@@ -51,7 +74,7 @@ export default function WorkLog({ date, initial }: WorkLogProps) {
       const res = await fetch('/api/work-logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date, workItems, notes, summary: '' }),
+        body: JSON.stringify({ date, workItems, notes, activities, summary: '' }),
       });
       if (!res.ok) throw new Error('Save failed');
       setSavedNotes(notes);
@@ -60,13 +83,13 @@ export default function WorkLog({ date, initial }: WorkLogProps) {
     } catch {
       setSaveStatus('error');
     }
-  }, [date, workItems, notes]);
+  }, [date, workItems, notes, activities]);
 
   const handleAddItem = (values: FormValues) => {
     const newItems = [...workItems, values as WorkItemType];
     setWorkItems(newItems);
     setShowForm(false);
-    saveItems(newItems, notes);
+    saveItems(newItems, notes, activities);
   };
 
   const handleUpdateItem = (index: number, values: FormValues) => {
@@ -74,13 +97,21 @@ export default function WorkLog({ date, initial }: WorkLogProps) {
       i === index ? { ...item, ...values } : item
     );
     setWorkItems(newItems);
-    saveItems(newItems, notes);
+    saveItems(newItems, notes, activities);
   };
 
   const handleDeleteItem = (index: number) => {
     const newItems = workItems.filter((_, i) => i !== index);
     setWorkItems(newItems);
-    saveItems(newItems, notes);
+    saveItems(newItems, notes, activities);
+  };
+
+  const toggleActivity = (value: PersonalActivity) => {
+    const next = activities.includes(value)
+      ? activities.filter((a) => a !== value)
+      : [...activities, value];
+    setActivities(next);
+    saveItems(workItems, notes, next);
   };
 
   return (
@@ -91,6 +122,29 @@ export default function WorkLog({ date, initial }: WorkLogProps) {
           {formatDateDisplay(date)}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 mt-0.5">{formatDayOfWeek(date)}</p>
+      </div>
+
+      {/* Daily activities card */}
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 mb-4">
+        <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">
+          Activities
+        </h2>
+        <div className="flex flex-wrap gap-6">
+          {PERSONAL_ACTIVITIES.map(({ value, label }) => (
+            <label
+              key={value}
+              className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                checked={activities.includes(value)}
+                onChange={() => toggleActivity(value)}
+                className="w-4 h-4 accent-blue-600 cursor-pointer"
+              />
+              {label}
+            </label>
+          ))}
+        </div>
       </div>
 
       {/* Work items card */}
@@ -145,10 +199,11 @@ export default function WorkLog({ date, initial }: WorkLogProps) {
           Notes
         </h2>
         <textarea
+          ref={notesRef}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={4}
-          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+          className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none overflow-hidden"
           placeholder="Any notes for the day…"
         />
       </div>

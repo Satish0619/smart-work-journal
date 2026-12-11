@@ -64,7 +64,6 @@ export const PERSONAL_ACTIVITIES: { value: PersonalActivity; label: string }[] =
 
 export interface WorkItem {
   _id?: string;
-  activities?: PersonalActivity[];
   description: string;
   category: WorkItemCategory;
   type: WorkItemType;
@@ -77,6 +76,7 @@ export interface WorkLog {
   summary: string;
   workItems: WorkItem[];
   notes: string;
+  activities?: PersonalActivity[];
   createdAt: string;
   updatedAt: string;
 }

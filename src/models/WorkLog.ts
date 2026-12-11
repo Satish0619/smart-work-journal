@@ -6,7 +6,6 @@ interface IWorkItem {
   category: WorkItemCategory;
   type: WorkItemType;
   completed: boolean;
-  activities: PersonalActivity[];
 }
 
 export interface IWorkLog extends Document {
@@ -14,6 +13,7 @@ export interface IWorkLog extends Document {
   summary: string;
   workItems: IWorkItem[];
   notes: string;
+  activities: PersonalActivity[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,10 +45,6 @@ const WorkItemSchema = new Schema<IWorkItem>(
       ],
       required: true,
     },
-    activities: {
-      type: [{ type: String, enum: ['learning', 'gym', 'book-reading'] }],
-      default: [],
-    },
     completed: { type: Boolean, default: false },
   },
   { _id: true }
@@ -65,6 +61,10 @@ const WorkLogSchema = new Schema<IWorkLog>(
     summary: { type: String, default: '' },
     workItems: { type: [WorkItemSchema], default: [] },
     notes: { type: String, default: '' },
+    activities: {
+      type: [{ type: String, enum: ['learning', 'gym', 'book-reading'] }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

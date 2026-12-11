@@ -6,7 +6,6 @@ import {
   WorkItem as WorkItemType,
   WORK_ITEM_TYPES,
   WORK_ITEM_CATEGORIES,
-  PERSONAL_ACTIVITIES,
 } from "@/types/workLog";
 import WorkItemForm from "./WorkItemForm";
 import { z } from "zod";
@@ -105,15 +104,6 @@ export default function WorkItem({ item, onUpdate, onDelete }: WorkItemProps) {
           >
             {categoryLabel}
           </span>
-          {item.category === "personal" &&
-            item.activities?.map((a) => (
-              <span
-                key={a}
-                className="text-xs text-slate-400 dark:text-slate-500"
-              >
-                {PERSONAL_ACTIVITIES.find((p) => p.value === a)?.label ?? a}
-              </span>
-            ))}
           {item.category !== "personal" && (
             <span className="text-xs text-slate-400 dark:text-slate-500">
               {typeLabel}

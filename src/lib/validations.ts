@@ -17,12 +17,13 @@ export const WorkItemTypeSchema = z.enum([
   'personal-other',
 ]);
 
+export const ActivitySchema = z.enum(['learning', 'gym', 'book-reading']);
+
 export const WorkItemSchema = z.object({
   description: z.string().min(1, 'Description is required'),
   category: WorkItemCategorySchema,
   type: WorkItemTypeSchema,
   completed: z.boolean(),
-  activities: z.array(z.enum(['learning', 'gym', 'book-reading'])).optional(),
 });
 
 export const WorkLogSchema = z.object({
@@ -32,12 +33,14 @@ export const WorkLogSchema = z.object({
   summary: z.string().optional().default(''),
   workItems: z.array(WorkItemSchema).default([]),
   notes: z.string().optional().default(''),
+  activities: z.array(ActivitySchema).default([]),
 });
 
 export const UpdateWorkLogSchema = z.object({
   summary: z.string().optional(),
   workItems: z.array(WorkItemSchema).optional(),
   notes: z.string().optional(),
+  activities: z.array(ActivitySchema).optional(),
 });
 
 export type WorkLogInput = z.infer<typeof WorkLogSchema>;
