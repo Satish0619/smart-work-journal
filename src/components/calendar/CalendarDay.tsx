@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 
 interface CalendarDayProps {
   day: number | null;
@@ -25,15 +25,19 @@ export default function CalendarDay({
     <button
       onClick={() => router.push(`/work-log/${dateStr}`)}
       className={`
-        relative h-10 w-full flex flex-col items-center justify-center rounded-lg text-sm font-medium transition-colors
-        ${isCurrentMonth
-          ? 'text-slate-700 dark:text-slate-200'
-          : 'text-slate-300 dark:text-slate-600'}
-        ${isToday
-          ? 'bg-blue-600 text-white hover:bg-blue-700'
-          : 'hover:bg-slate-100 dark:hover:bg-slate-700'}
+        relative h-10 w-full cursor-pointer flex flex-col items-center justify-center rounded-lg text-sm font-medium transition-colors
+        ${
+          isCurrentMonth
+            ? "text-slate-700 dark:text-slate-200"
+            : "text-slate-300 dark:text-slate-600"
+        }
+        ${
+          isToday
+            ? "bg-blue-600 text-white hover:bg-blue-700"
+            : "hover:bg-slate-100 dark:hover:bg-slate-700"
+        }
       `}
-      aria-label={`${dateStr}${hasLog ? ', has work log' : ''}`}
+      aria-label={`${dateStr}${hasLog ? ", has work log" : ""}`}
     >
       {day}
       {hasLog && !isToday && (

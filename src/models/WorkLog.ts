@@ -1,11 +1,12 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
-import { WorkItemType, WorkItemCategory } from '@/types/workLog';
+import { WorkItemType, WorkItemCategory, PersonalActivity } from '@/types/workLog';
 
 interface IWorkItem {
   description: string;
   category: WorkItemCategory;
   type: WorkItemType;
   completed: boolean;
+  activities: PersonalActivity[];
 }
 
 export interface IWorkLog extends Document {
@@ -43,6 +44,10 @@ const WorkItemSchema = new Schema<IWorkItem>(
         'personal-other',
       ],
       required: true,
+    },
+    activities: {
+      type: [{ type: String, enum: ['learning', 'gym', 'book-reading'] }],
+      default: [],
     },
     completed: { type: Boolean, default: false },
   },

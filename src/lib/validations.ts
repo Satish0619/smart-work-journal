@@ -22,6 +22,7 @@ export const WorkItemSchema = z.object({
   category: WorkItemCategorySchema,
   type: WorkItemTypeSchema,
   completed: z.boolean(),
+  activities: z.array(z.enum(['learning', 'gym', 'book-reading'])).optional(),
 });
 
 export const WorkLogSchema = z.object({

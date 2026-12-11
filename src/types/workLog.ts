@@ -17,8 +17,8 @@ export type WorkItemType =
   | 'personal-other';
 
 export const WORK_ITEM_CATEGORIES: { value: WorkItemCategory; label: string }[] = [
-  { value: 'work', label: 'Work' },
   { value: 'personal', label: 'Personal' },
+  { value: 'work', label: 'Work' },
 ];
 
 export const WORK_ITEM_TYPES_BY_CATEGORY: Record<
@@ -51,11 +51,20 @@ export const WORK_ITEM_TYPES: { value: WorkItemType; label: string }[] = [
 
 export const DEFAULT_TYPE_BY_CATEGORY: Record<WorkItemCategory, WorkItemType> = {
   work: 'development',
-  personal: 'health',
+  personal: 'personal-other',
 };
+
+export type PersonalActivity = 'learning' | 'gym' | 'book-reading';
+
+export const PERSONAL_ACTIVITIES: { value: PersonalActivity; label: string }[] = [
+  { value: 'learning', label: 'Learning' },
+  { value: 'gym', label: 'Gym' },
+  { value: 'book-reading', label: 'Book reading' },
+];
 
 export interface WorkItem {
   _id?: string;
+  activities?: PersonalActivity[];
   description: string;
   category: WorkItemCategory;
   type: WorkItemType;

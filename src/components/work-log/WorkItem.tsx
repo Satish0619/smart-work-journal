@@ -1,11 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Pencil, Trash2, CheckSquare, Square } from 'lucide-react';
-import { WorkItem as WorkItemType, WORK_ITEM_TYPES, WORK_ITEM_CATEGORIES } from '@/types/workLog';
-import WorkItemForm from './WorkItemForm';
-import { z } from 'zod';
-import { WorkItemSchema } from '@/lib/validations';
+import { useState } from "react";
+import { Pencil, Trash2, CheckSquare, Square } from "lucide-react";
+import {
+  WorkItem as WorkItemType,
+  WORK_ITEM_TYPES,
+  WORK_ITEM_CATEGORIES,
+  PERSONAL_ACTIVITIES,
+} from "@/types/workLog";
+import WorkItemForm from "./WorkItemForm";
+import { z } from "zod";
+import { WorkItemSchema } from "@/lib/validations";
 
 type FormValues = z.infer<typeof WorkItemSchema>;
 
@@ -22,7 +27,8 @@ export default function WorkItem({ item, onUpdate, onDelete }: WorkItemProps) {
   const typeLabel =
     WORK_ITEM_TYPES.find((t) => t.value === item.type)?.label ?? item.type;
   const categoryLabel =
-    WORK_ITEM_CATEGORIES.find((c) => c.value === item.category)?.label ?? item.category;
+    WORK_ITEM_CATEGORIES.find((c) => c.value === item.category)?.label ??
+    item.category;
 
   if (editing) {
     return (
@@ -41,7 +47,11 @@ export default function WorkItem({ item, onUpdate, onDelete }: WorkItemProps) {
     return (
       <div className="flex items-center justify-between py-3 gap-3">
         <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
-          Remove <span className="font-medium text-slate-700 dark:text-slate-200">&ldquo;{item.description}&rdquo;</span>?
+          Remove{" "}
+          <span className="font-medium text-slate-700 dark:text-slate-200">
+            &ldquo;{item.description}&rdquo;
+          </span>
+          ?
         </p>
         <div className="flex gap-2 shrink-0">
           <button
@@ -66,7 +76,7 @@ export default function WorkItem({ item, onUpdate, onDelete }: WorkItemProps) {
       <button
         onClick={() => onUpdate({ ...item, completed: !item.completed })}
         className="mt-0.5 shrink-0 text-slate-400 hover:text-blue-600 dark:text-slate-500 dark:hover:text-blue-400 transition-colors"
-        aria-label={item.completed ? 'Mark incomplete' : 'Mark complete'}
+        aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
         {item.completed ? (
           <CheckSquare size={18} className="text-blue-600 dark:text-blue-400" />
@@ -79,8 +89,8 @@ export default function WorkItem({ item, onUpdate, onDelete }: WorkItemProps) {
         <p
           className={`text-sm leading-snug ${
             item.completed
-              ? 'line-through text-slate-400 dark:text-slate-500'
-              : 'text-slate-800 dark:text-slate-200'
+              ? "line-through text-slate-400 dark:text-slate-500"
+              : "text-slate-800 dark:text-slate-200"
           }`}
         >
           {item.description}
@@ -88,14 +98,27 @@ export default function WorkItem({ item, onUpdate, onDelete }: WorkItemProps) {
         <span className="mt-1 flex items-center gap-1.5">
           <span
             className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-              item.category === 'personal'
-                ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'
-                : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+              item.category === "personal"
+                ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"
+                : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
             }`}
           >
             {categoryLabel}
           </span>
-          <span className="text-xs text-slate-400 dark:text-slate-500">{typeLabel}</span>
+          {item.category === "personal" &&
+            item.activities?.map((a) => (
+              <span
+                key={a}
+                className="text-xs text-slate-400 dark:text-slate-500"
+              >
+                {PERSONAL_ACTIVITIES.find((p) => p.value === a)?.label ?? a}
+              </span>
+            ))}
+          {item.category !== "personal" && (
+            <span className="text-xs text-slate-400 dark:text-slate-500">
+              {typeLabel}
+            </span>
+          )}
         </span>
       </div>
 
