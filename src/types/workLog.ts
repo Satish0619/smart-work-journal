@@ -62,6 +62,12 @@ export const PERSONAL_ACTIVITIES: { value: PersonalActivity; label: string }[] =
   { value: 'book-reading', label: 'Book reading' },
 ];
 
+export interface Todo {
+  _id?: string;
+  text: string;
+  done: boolean;
+}
+
 export interface WorkItem {
   _id?: string;
   description: string;
@@ -77,6 +83,8 @@ export interface WorkLog {
   workItems: WorkItem[];
   notes: string;
   activities?: PersonalActivity[];
+  todos?: Todo[];
+  todosCarriedOver?: boolean;
   createdAt: string;
   updatedAt: string;
 }

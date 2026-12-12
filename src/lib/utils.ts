@@ -1,4 +1,4 @@
-import { format, parseISO, isValid } from 'date-fns';
+import { format, parseISO, isValid, addDays } from 'date-fns';
 
 export function formatDateDisplay(dateStr: string): string {
   const date = parseISO(dateStr);
@@ -12,6 +12,11 @@ export function formatDayOfWeek(dateStr: string): string {
   return format(date, 'EEEE');
 }
 
+export function shiftDate(dateStr: string, days: number): string {
+  const date = parseISO(dateStr);
+  if (!isValid(date)) return dateStr;
+  return format(addDays(date, days), 'yyyy-MM-dd');
+}
 export function todayDateString(): string {
   return format(new Date(), 'yyyy-MM-dd');
 }

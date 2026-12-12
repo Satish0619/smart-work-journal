@@ -14,6 +14,8 @@ export interface IWorkLog extends Document {
   workItems: IWorkItem[];
   notes: string;
   activities: PersonalActivity[];
+  todos: { text: string; done: boolean }[];
+  todosCarriedOver: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -50,6 +52,14 @@ const WorkItemSchema = new Schema<IWorkItem>(
   { _id: true }
 );
 
+const TodoSchema = new Schema(
+  {
+    text: { type: String, required: true },
+    done: { type: Boolean, default: false },
+  },
+  { _id: true }
+);
+
 const WorkLogSchema = new Schema<IWorkLog>(
   {
     date: {
@@ -61,6 +71,8 @@ const WorkLogSchema = new Schema<IWorkLog>(
     summary: { type: String, default: '' },
     workItems: { type: [WorkItemSchema], default: [] },
     notes: { type: String, default: '' },
+    todos: { type: [TodoSchema], default: [] },
+    todosCarriedOver: { type: Boolean, default: false },
     activities: {
       type: [{ type: String, enum: ['learning', 'gym', 'book-reading'] }],
       default: [],

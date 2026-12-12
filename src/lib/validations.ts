@@ -26,6 +26,11 @@ export const WorkItemSchema = z.object({
   completed: z.boolean(),
 });
 
+export const TodoSchema = z.object({
+  text: z.string().min(1),
+  done: z.boolean(),
+});
+
 export const WorkLogSchema = z.object({
   date: z
     .string()
@@ -34,6 +39,7 @@ export const WorkLogSchema = z.object({
   workItems: z.array(WorkItemSchema).default([]),
   notes: z.string().optional().default(''),
   activities: z.array(ActivitySchema).default([]),
+  todos: z.array(TodoSchema).default([]),
 });
 
 export const UpdateWorkLogSchema = z.object({
@@ -41,6 +47,7 @@ export const UpdateWorkLogSchema = z.object({
   workItems: z.array(WorkItemSchema).optional(),
   notes: z.string().optional(),
   activities: z.array(ActivitySchema).optional(),
+  todos: z.array(TodoSchema).optional(),
 });
 
 export type WorkLogInput = z.infer<typeof WorkLogSchema>;

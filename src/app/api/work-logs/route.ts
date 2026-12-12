@@ -52,11 +52,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { date, summary, workItems, notes, activities } = parsed.data;
+    const { date, summary, workItems, notes, activities, todos } = parsed.data;
 
     const log = await WorkLog.findOneAndUpdate(
       { date },
-      { $set: { summary, workItems, notes, activities } },
+      { $set: { summary, workItems, notes, activities, todos, todosCarriedOver: true } },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     ).lean();
 

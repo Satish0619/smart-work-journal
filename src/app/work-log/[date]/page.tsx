@@ -5,7 +5,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import WorkLogModel from '@/models/WorkLog';
 import WorkLogClient from '@/components/work-log/WorkLog';
 import ThemeToggle from '@/components/ui/ThemeToggle';
-import { WorkLog } from '@/types/workLog';
+import { WorkLog, Todo } from '@/types/workLog';
 import { formatDateDisplay } from '@/lib/utils';
 
 interface PageProps {
@@ -34,6 +34,19 @@ export default async function WorkLogPage({ params }: PageProps) {
     ? JSON.parse(JSON.stringify(doc))
     : null;
 
+  // Carry unfinished todos over from the most recent earlier day, once per day.
+  let initialTodos: Todo[] = workLog?.todos ?? [];
+  if (!workLog?.todosCarriedOver) {
+    const prev = await WorkLogModel.findOne({ date: { $lt: date } })
+      .sort({ date: -1 })
+      .lean();
+    const existing = new Set(initialTodos.map((t) => t.text));
+    const carried: Todo[] = (prev?.todos ?? [])
+      .filter((t) => !t.done && !existing.has(t.text))
+      .map((t) => ({ text: t.text, done: false }));
+    initialTodos = [...carried, ...initialTodos];
+  }
+
   return (
     <main className="min-h-screen bg-slate-100 dark:bg-slate-900 transition-colors">
       <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between">
@@ -47,7 +60,12 @@ export default async function WorkLogPage({ params }: PageProps) {
         <ThemeToggle />
       </header>
 
-      <WorkLogClient date={date} initial={workLog} />
+      <WorkLogClient
+        key={date}
+        date={date}
+        initial={workLog}
+        initialTodos={initialTodos}
+      />
     </main>
   );
 }
