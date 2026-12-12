@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Plus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, Trash2, Pencil } from 'lucide-react';
 import {
   WorkLog as WorkLogType,
   WorkItem as WorkItemType,
@@ -36,6 +36,8 @@ export default function WorkLog({ date, initial, initialTodos }: WorkLogProps) {
 
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
   const [newTodo, setNewTodo] = useState('');
+  const [editingTodo, setEditingTodo] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
 
   const notesRef = useRef<HTMLTextAreaElement>(null);
 
@@ -124,6 +126,20 @@ export default function WorkLog({ date, initial, initialTodos }: WorkLogProps) {
   const updateTodos = (next: Todo[]) => {
     setTodos(next);
     saveItems(workItems, notes, activities, next);
+  };
+
+  const startEditTodo = (index: number) => {
+    setEditingTodo(index);
+    setEditText(todos[index].text);
+  };
+
+  const commitEditTodo = () => {
+    if (editingTodo === null) return;
+    const text = editText.trim();
+    if (text && text !== todos[editingTodo].text) {
+      updateTodos(todos.map((t, i) => (i === editingTodo ? { ...t, text } : t)));
+    }
+    setEditingTodo(null);
   };
 
   const addTodo = () => {
@@ -275,36 +291,6 @@ export default function WorkLog({ date, initial, initialTodos }: WorkLogProps) {
         <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">
           Todo
         </h2>
-        <div className="space-y-2 mb-3">
-          {todos.map((todo, index) => (
-            <div key={index} className="flex items-center gap-3 group">
-              <input
-                type="checkbox"
-                checked={todo.done}
-                onChange={() =>
-                  updateTodos(todos.map((t, i) => (i === index ? { ...t, done: !t.done } : t)))
-                }
-                className="w-4 h-4 accent-blue-600 cursor-pointer"
-              />
-              <span
-                className={`flex-1 text-sm ${
-                  todo.done
-                    ? 'line-through text-slate-400 dark:text-slate-500'
-                    : 'text-slate-800 dark:text-slate-200'
-                }`}
-              >
-                {todo.text}
-              </span>
-              <button
-                onClick={() => updateTodos(todos.filter((_, i) => i !== index))}
-                className="p-1 text-slate-400 hover:text-red-600 dark:text-slate-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                aria-label="Delete todo"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
-        </div>
         <div className="flex gap-2">
           <input
             value={newTodo}
@@ -325,6 +311,58 @@ export default function WorkLog({ date, initial, initialTodos }: WorkLogProps) {
           >
             Add
           </button>
+        </div>
+        <div className="space-y-2 mt-3">
+          {todos.map((todo, index) => (
+            <div key={index} className="flex items-center gap-3 group">
+              <input
+                type="checkbox"
+                checked={todo.done}
+                onChange={() =>
+                  updateTodos(todos.map((t, i) => (i === index ? { ...t, done: !t.done } : t)))
+                }
+                className="w-4 h-4 accent-blue-600 cursor-pointer"
+              />
+              {editingTodo === index ? (
+                <input
+                  autoFocus
+                  value={editText}
+                  onChange={(e) => setEditText(e.target.value)}
+                  onBlur={commitEditTodo}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitEditTodo();
+                    if (e.key === 'Escape') setEditingTodo(null);
+                  }}
+                  autoComplete="off"
+                  className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              ) : (
+                <span
+                  className={`flex-1 text-sm ${
+                    todo.done
+                      ? 'line-through text-slate-400 dark:text-slate-500'
+                      : 'text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  {todo.text}
+                </span>
+              )}
+              <button
+                onClick={() => startEditTodo(index)}
+                className="p-1 text-slate-400 hover:text-blue-600 dark:text-slate-500 dark:hover:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                aria-label="Edit todo"
+              >
+                <Pencil size={14} />
+              </button>
+              <button
+                onClick={() => updateTodos(todos.filter((_, i) => i !== index))}
+                className="p-1 text-slate-400 hover:text-red-600 dark:text-slate-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                aria-label="Delete todo"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </div>
