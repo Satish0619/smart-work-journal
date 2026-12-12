@@ -7,6 +7,7 @@ import WorkLogClient from '@/components/work-log/WorkLog';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { WorkLog, Todo } from '@/types/workLog';
 import { formatDateDisplay } from '@/lib/utils';
+import { findCarrySource } from '@/lib/carryOver';
 
 interface PageProps {
   params: Promise<{ date: string }>;
@@ -34,12 +35,11 @@ export default async function WorkLogPage({ params }: PageProps) {
     ? JSON.parse(JSON.stringify(doc))
     : null;
 
-  // Carry unfinished todos over from the most recent earlier day, once per day.
+  // Show unfinished todos from the previous day. They are moved (removed from
+  // that day) when this day is first saved.
   let initialTodos: Todo[] = workLog?.todos ?? [];
   if (!workLog?.todosCarriedOver) {
-    const prev = await WorkLogModel.findOne({ date: { $lt: date } })
-      .sort({ date: -1 })
-      .lean();
+    const prev = await findCarrySource(date);
     const existing = new Set(initialTodos.map((t) => t.text));
     const carried: Todo[] = (prev?.todos ?? [])
       .filter((t) => !t.done && !existing.has(t.text))

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import WorkLog from '@/models/WorkLog';
 import { WorkLogSchema } from '@/lib/validations';
+import { findCarrySource } from '@/lib/carryOver';
 
 // GET /api/work-logs?date=YYYY-MM-DD  — single day log
 // GET /api/work-logs?month=YYYY-MM    — dates with logs for the calendar
@@ -53,6 +54,19 @@ export async function POST(req: NextRequest) {
     }
 
     const { date, summary, workItems, notes, activities, todos } = parsed.data;
+
+    // First save of this day: unfinished todos from the previous day were offered
+    // here, so they leave that day whether kept or deleted
+    const existing = await WorkLog.findOne({ date }).select('todosCarriedOver').lean();
+    if (!existing?.todosCarriedOver) {
+      const source = await findCarrySource(date);
+      if (source) {
+        await WorkLog.updateOne(
+          { _id: source._id },
+          { $pull: { todos: { done: false } } }
+        );
+      }
+    }
 
     const log = await WorkLog.findOneAndUpdate(
       { date },
